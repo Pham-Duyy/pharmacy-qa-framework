@@ -1,0 +1,307 @@
+{
+  "meta": {
+    "generatedAt": "2026-05-09T09:43:27.379Z",
+    "frameworkVersion": "1.0.0",
+    "outputFormat": "pharmacy-qa-v1"
+  },
+  "runId": "RUN-1778319807074",
+  "scenarioId": "REAL-BACKEND-SELL-001",
+  "startedAt": "2026-05-09T09:43:27.076Z",
+  "finishedAt": "2026-05-09T09:43:27.379Z",
+  "durationMs": 303,
+  "summary": {
+    "total": 6,
+    "passed": 3,
+    "failed": 3,
+    "skipped": 0
+  },
+  "testCaseResults": [
+    {
+      "id": "TC-001",
+      "name": "[Oversell] Bán 2 hộp khi tồn kho chỉ còn 1",
+      "priority": "critical",
+      "gppRule": null,
+      "status": "PASS",
+      "durationMs": 127,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {
+          "items": [
+            {
+              "medicine": "660a1b2c3d4e5f6a7b8c9d00",
+              "quantity": 2,
+              "discount": 0
+            }
+          ],
+          "notes": "TEST_RUN"
+        },
+        "status": 400,
+        "durationMs": 123
+      },
+      "httpAssertions": [
+        {
+          "id": "HTTP-01",
+          "testCaseId": "TC-001",
+          "passed": true,
+          "actual": 400,
+          "expected": 400,
+          "operator": "equals",
+          "failMessage": null,
+          "layer": "HTTP"
+        },
+        {
+          "id": "HTTP-02",
+          "testCaseId": "TC-001",
+          "passed": true,
+          "actual": "Thuốc \"Thuốc Test QA (Paracetamol)\" không đủ tồn kho. Còn lại: 1",
+          "expected": "Thuốc \"Thuốc Test QA (Paracetamol)\" không đủ tồn kho. Còn lại: 1",
+          "operator": "equals",
+          "failMessage": null,
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [
+        {
+          "id": "DB-01",
+          "testCaseId": "TC-001",
+          "passed": true,
+          "severity": "normal",
+          "actual": 1,
+          "expected": 1,
+          "operator": "equals",
+          "failMessage": null,
+          "durationMs": 3,
+          "queryLog": {
+            "collection": "medicines",
+            "conditions": {
+              "_id": "660a1b2c3d4e5f6a7b8c9d00"
+            }
+          }
+        }
+      ],
+      "schemaAssertions": [],
+      "errors": []
+    },
+    {
+      "id": "TC-002",
+      "name": "[HappyPath] Bán 1 hộp hợp lệ",
+      "priority": "high",
+      "gppRule": null,
+      "status": "PASS",
+      "durationMs": 21,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {
+          "items": [
+            {
+              "medicine": "660a1b2c3d4e5f6a7b8c9d00",
+              "quantity": 1,
+              "discount": 0
+            }
+          ],
+          "notes": "TEST_RUN"
+        },
+        "status": 201,
+        "durationMs": 19
+      },
+      "httpAssertions": [
+        {
+          "id": "HTTP-03",
+          "testCaseId": "TC-002",
+          "passed": true,
+          "actual": 201,
+          "expected": 201,
+          "operator": "equals",
+          "failMessage": null,
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [
+        {
+          "id": "DB-02",
+          "testCaseId": "TC-002",
+          "passed": true,
+          "severity": "normal",
+          "actual": 0,
+          "expected": 0,
+          "operator": "equals",
+          "failMessage": null,
+          "durationMs": 2,
+          "queryLog": {
+            "collection": "medicines",
+            "conditions": {
+              "_id": "660a1b2c3d4e5f6a7b8c9d00"
+            }
+          }
+        }
+      ],
+      "schemaAssertions": [],
+      "errors": []
+    },
+    {
+      "id": "CHAOS-001",
+      "name": "[Chaos] Bơm số lượng mua âm (-500)",
+      "priority": "chaos",
+      "gppRule": "Security & Stability Check",
+      "status": "PASS",
+      "durationMs": 13,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {
+          "items": [
+            {
+              "medicine": "660a1b2c3d4e5f6a7b8c9d00",
+              "quantity": -500,
+              "discount": 0
+            }
+          ],
+          "notes": "TEST_RUN"
+        },
+        "status": 500,
+        "durationMs": 13
+      },
+      "httpAssertions": [
+        {
+          "id": "CHAOS-001-ASSERT",
+          "testCaseId": "CHAOS-001",
+          "passed": true,
+          "actual": 500,
+          "expected": 500,
+          "operator": "notEquals",
+          "failMessage": null,
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": []
+    },
+    {
+      "id": "CHAOS-002",
+      "name": "[Chaos] SQL Injection vào Drug ID",
+      "priority": "chaos",
+      "gppRule": "Security & Stability Check",
+      "status": "FAIL",
+      "durationMs": 6,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {
+          "items": [
+            {
+              "medicine": "660a1b2c3d4e5f6a7b8c9d00",
+              "quantity": 1,
+              "discount": 0,
+              "drug_id": "1' OR '1'='1' --"
+            }
+          ],
+          "notes": "TEST_RUN"
+        },
+        "status": 400,
+        "durationMs": 6
+      },
+      "httpAssertions": [
+        {
+          "id": "CHAOS-002-ASSERT",
+          "testCaseId": "CHAOS-002",
+          "passed": false,
+          "actual": 400,
+          "expected": 500,
+          "operator": "notEquals",
+          "failMessage": "HTTP status: nhận được 400, kỳ vọng 500",
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": []
+    },
+    {
+      "id": "CHAOS-003",
+      "name": "[Chaos] Gửi payload rỗng hoàn toàn",
+      "priority": "chaos",
+      "gppRule": "Security & Stability Check",
+      "status": "FAIL",
+      "durationMs": 7,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {},
+        "status": 400,
+        "durationMs": 7
+      },
+      "httpAssertions": [
+        {
+          "id": "CHAOS-003-ASSERT",
+          "testCaseId": "CHAOS-003",
+          "passed": false,
+          "actual": 400,
+          "expected": 500,
+          "operator": "notEquals",
+          "failMessage": "HTTP status: nhận được 400, kỳ vọng 500",
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": []
+    },
+    {
+      "id": "CHAOS-004",
+      "name": "[Chaos] Tấn công tràn bộ nhớ (Số lượng cực lớn)",
+      "priority": "chaos",
+      "gppRule": "Security & Stability Check",
+      "status": "FAIL",
+      "durationMs": 8,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "payload": {
+          "items": [
+            {
+              "medicine": "660a1b2c3d4e5f6a7b8c9d00",
+              "quantity": 10000000000000000,
+              "discount": 0
+            }
+          ],
+          "notes": "TEST_RUN"
+        },
+        "status": 400,
+        "durationMs": 8
+      },
+      "httpAssertions": [
+        {
+          "id": "CHAOS-004-ASSERT",
+          "testCaseId": "CHAOS-004",
+          "passed": false,
+          "actual": 400,
+          "expected": 500,
+          "operator": "notEquals",
+          "failMessage": "HTTP status: nhận được 400, kỳ vọng 500",
+          "layer": "HTTP"
+        }
+      ],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": []
+    }
+  ],
+  "concurrencyResult": {
+    "description": "10 requests ập vào mua 1 hộp thuốc cuối cùng! (Tìm Bug Race Condition của Code thật)",
+    "totalRequests": 10,
+    "successCount": 2,
+    "failCount": 8,
+    "maxAllowed": 1,
+    "passed": false,
+    "failMessage": "Race condition detected! 2 requests thành công nhưng chỉ cho phép tối đa 1",
+    "statusBreakdown": {
+      "201": 2,
+      "400": 1,
+      "500": 7
+    }
+  },
+  "errors": []
+}

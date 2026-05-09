@@ -1,0 +1,22 @@
+{
+  "name": "pharmacy-qa-test-engine",
+  "version": "1.0.0",
+  "description": "Custom API Testing & Assertion Framework for Pharmacy GPP/GDP systems",
+  "main": "run.js",
+  "scripts": {
+    "test:sell": "node run.js --scenario gpp/scenario_sell_drug.json",
+    "test:chaos": "node run.js --scenario gpp/scenario_sell_drug.json --chaos",
+    "test:receive": "node run.js --scenario gpp/scenario_receive_drug.json",
+    "test:all": "node run.js --scenario gpp/scenario_sell_drug.json && node run.js --scenario gpp/scenario_receive_drug.json"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0",
+    "lodash": "^4.17.21",
+    "mongodb": "^6.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

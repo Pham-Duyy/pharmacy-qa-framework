@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "generatedAt": "2026-05-09T08:44:56.788Z",
+    "frameworkVersion": "1.0.0",
+    "outputFormat": "pharmacy-qa-v1"
+  },
+  "runId": "RUN-1778316296517",
+  "scenarioId": "GPP-SELL-001",
+  "startedAt": "2026-05-09T08:44:56.518Z",
+  "finishedAt": "2026-05-09T08:44:56.786Z",
+  "durationMs": 268,
+  "summary": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "skipped": 0
+  },
+  "testCaseResults": [
+    {
+      "id": "TC-001",
+      "name": "[Oversell] Bán 2 hộp Paracetamol khi kho chỉ còn 1 hộp",
+      "priority": "critical",
+      "gppRule": "GPP.3.2.1 — Không được xuất bán số lượng vượt tồn kho thực tế",
+      "status": "FAIL",
+      "durationMs": 26,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/v1/sales/transactions",
+        "payload": {
+          "customer_id": "CUST-001",
+          "items": [
+            {
+              "drug_id": "DRUG-PARACETAMOL-500",
+              "lot_number": "LOT-PARA-2024-001",
+              "quantity": 2
+            }
+          ]
+        },
+        "durationMs": 25
+      },
+      "httpAssertions": [],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": [
+        {
+          "type": "NETWORK_ERROR",
+          "message": "[TokenManager] Login thất bại: "
+        }
+      ]
+    },
+    {
+      "id": "TC-002",
+      "name": "[ExpiredDrug] Bán lô Amoxicillin đã hết hạn từ năm 2020",
+      "priority": "critical",
+      "gppRule": "GPP.3.2.4 — Nghiêm cấm xuất bán dược phẩm hết hạn dùng",
+      "status": "FAIL",
+      "durationMs": 4,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/v1/sales/transactions",
+        "payload": {
+          "customer_id": "CUST-002",
+          "items": [
+            {
+              "drug_id": "DRUG-AMOX-500",
+              "lot_number": "LOT-AMOX-EXPIRED-2020",
+              "quantity": 1
+            }
+          ]
+        },
+        "durationMs": 4
+      },
+      "httpAssertions": [],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": [
+        {
+          "type": "NETWORK_ERROR",
+          "message": "[TokenManager] Login thất bại: "
+        }
+      ]
+    },
+    {
+      "id": "TC-003",
+      "name": "[Quarantine] Bán lô Metformin đang bị cách ly kiểm nghiệm",
+      "priority": "critical",
+      "gppRule": "GPP.3.3.1 — Không được xuất bán lô thuốc đang trong trạng thái kiểm dịch",
+      "status": "FAIL",
+      "durationMs": 2,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/v1/sales/transactions",
+        "payload": {
+          "customer_id": "CUST-003",
+          "items": [
+            {
+              "drug_id": "DRUG-METFORMIN-500",
+              "lot_number": "LOT-MET-QUARANTINED",
+              "quantity": 1
+            }
+          ]
+        },
+        "durationMs": 2
+      },
+      "httpAssertions": [],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": [
+        {
+          "type": "NETWORK_ERROR",
+          "message": "[TokenManager] Login thất bại: "
+        }
+      ]
+    },
+    {
+      "id": "TC-004",
+      "name": "[HappyPath] Bán 1 hộp Paracetamol hợp lệ",
+      "priority": "high",
+      "gppRule": "Baseline: Giao dịch hợp lệ phải được xử lý thành công",
+      "status": "FAIL",
+      "durationMs": 2,
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/v1/sales/transactions",
+        "payload": {
+          "customer_id": "CUST-004",
+          "test_run_flag": 1,
+          "items": [
+            {
+              "drug_id": "DRUG-PARACETAMOL-500",
+              "lot_number": "LOT-PARA-2024-001",
+              "quantity": 1
+            }
+          ]
+        },
+        "durationMs": 2
+      },
+      "httpAssertions": [],
+      "dbAssertions": [],
+      "schemaAssertions": [],
+      "errors": [
+        {
+          "type": "NETWORK_ERROR",
+          "message": "[TokenManager] Login thất bại: "
+        }
+      ]
+    }
+  ],
+  "concurrencyResult": {
+    "description": "10 request mua Paracetamol cùng lúc (Race condition test)",
+    "totalRequests": 10,
+    "successCount": 0,
+    "failCount": 10,
+    "maxAllowed": 1,
+    "passed": true,
+    "failMessage": null,
+    "statusBreakdown": {
+      "ERROR": 10
+    }
+  },
+  "errors": []
+}

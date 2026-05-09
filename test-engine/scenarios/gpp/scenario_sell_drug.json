@@ -1,0 +1,98 @@
+{
+  "scenarioId": "REAL-BACKEND-SELL-001",
+  "name": "Kiểm định trực tiếp Backend Thật của bạn",
+  "targetSystem": "My Real Pharmacy Backend",
+  "setup": {
+    "seedData": [
+      {
+        "action": "upsert",
+        "table": "medicines",
+        "data": {
+          "_id": "660a1b2c3d4e5f6a7b8c9d00",
+          "name": "Thuốc Test QA (Paracetamol)",
+          "code": "QA-001",
+          "unit": "Hộp",
+          "sellPrice": 10000,
+          "stock": 1,
+          "isActive": true
+        }
+      }
+    ]
+  },
+  "teardown": {
+    "cleanupTables": [
+      {
+        "table": "sales",
+        "conditions": { "notes": "TEST_RUN" }
+      }
+    ]
+  },
+  "testCases": [
+    {
+      "id": "TC-001",
+      "name": "[Oversell] Bán 2 hộp khi tồn kho chỉ còn 1",
+      "priority": "critical",
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "auth": { "type": "bearer" },
+        "payload": {
+          "items": [
+            { "medicine": "660a1b2c3d4e5f6a7b8c9d00", "quantity": 2, "discount": 0 }
+          ],
+          "notes": "TEST_RUN"
+        }
+      },
+      "assertions": {
+        "http": [
+          { "id": "HTTP-01", "type": "status", "expected": 400 },
+          { "id": "HTTP-02", "type": "body.field", "path": "message", "expected": "Thuốc \"Thuốc Test QA (Paracetamol)\" không đủ tồn kho. Còn lại: 1" }
+        ],
+        "database": [
+          {
+            "id": "DB-01",
+            "query": { "type": "select", "table": "medicines", "conditions": { "_id": "660a1b2c3d4e5f6a7b8c9d00" }, "fields": ["stock"] },
+            "assert": { "field": "stock", "operator": "equals", "expected": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-002",
+      "name": "[HappyPath] Bán 1 hộp hợp lệ",
+      "priority": "high",
+      "request": {
+        "method": "POST",
+        "endpoint": "/api/sales",
+        "auth": { "type": "bearer" },
+        "payload": {
+          "items": [
+            { "medicine": "660a1b2c3d4e5f6a7b8c9d00", "quantity": 1, "discount": 0 }
+          ],
+          "notes": "TEST_RUN"
+        }
+      },
+      "assertions": {
+        "http": [
+          { "id": "HTTP-03", "type": "status", "expected": 201 }
+        ],
+        "database": [
+          {
+            "id": "DB-02",
+            "query": { "type": "select", "table": "medicines", "conditions": { "_id": "660a1b2c3d4e5f6a7b8c9d00" }, "fields": ["stock"] },
+            "assert": { "field": "stock", "operator": "equals", "expected": 0 }
+          }
+        ]
+      }
+    }
+  ],
+  "concurrencyTest": {
+    "enabled": true,
+    "description": "10 requests ập vào mua 1 hộp thuốc cuối cùng! (Tìm Bug Race Condition của Code thật)",
+    "targetTestCase": "TC-002",
+    "concurrentRequests": 10,
+    "assert": {
+      "maxSuccessCount": 1
+    }
+  }
+}
